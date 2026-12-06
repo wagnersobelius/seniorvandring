@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KNYTET 2027, en knytkonferens för STF:s lokalavdelningar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* STF:s färgpalett */
+  --guld:#e6b450; --guld-svag:#faf0d7;
+  --gron:#82b4a0; --gron-svag:#d7f0e6;
+  --morkbla:#41505f; --ljusbla:#4a6f7d; --bla-svag:#d8e5e7;
+  --rod:#e66969;
+  --morkgra:#4a4a49; --gra:#b2b2b2; --mjolkvit:#ededed;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#fff;color:var(--morkgra);font:400 1.1rem/1.55 "Source Sans Pro","Source Sans 3",Arial,sans-serif;text-align:left}
+h1,h2,h3{font-family:"Source Sans Pro","Source Sans 3",Arial,sans-serif;font-weight:600;line-height:1.15;color:var(--morkbla);margin:0 0 .5em}
+:focus-visible{outline:3px solid var(--ljusbla);outline-offset:3px}
+.wrap{max-width:60rem;margin:0 auto;padding:0 1.25rem}
+
+header{background:var(--morkbla);color:var(--bla-svag);padding-top:2.5rem}
+.brand{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.brand svg{width:88px;height:88px;flex:none}
+.brand h1{margin:0;font-size:clamp(2.4rem,8vw,4.2rem);color:#fff;letter-spacing:.01em}
+.brand .year{color:var(--guld)}
+.tag{margin:1.25rem 0 0;max-width:34rem;font-size:1.3rem;font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin:1.5rem 0 0;padding:0 0 1.5rem;list-style:none}
+.facts li{border-left:4px solid var(--guld);padding-left:.7rem}
+.wave{display:block;width:100%;height:auto}
+
+main{padding:1.5rem 0 3rem}
+section{margin:0 0 3rem}
+h2{font-size:2rem}
+h3{font-size:1.35rem;color:var(--ljusbla)}
+.lead p,.upplagg p{max-width:40rem}
+.examples{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));margin:0 0 1.5rem}
+.examples p{margin:0;padding:1rem 1.1rem;background:var(--gron-svag);color:var(--morkbla);font-weight:600;max-width:none}
+
+.day{list-style:none;margin:0 0 2rem;padding:0;border-left:3px solid var(--mjolkvit)}
+.day li{position:relative;padding:0 0 1.2rem 1.6rem;display:grid;grid-template-columns:4rem 1fr;gap:.2rem 1rem}
+.day li::before{content:"";position:absolute;left:-8px;top:.45rem;width:13px;height:13px;border-radius:50%;background:var(--guld);border:3px solid #fff}
+.day time{font-weight:600;color:var(--morkbla)}
+.day strong{display:block;font-weight:600;color:var(--morkbla)}
+.day span{display:block;max-width:38rem}
+@media (max-width:30rem){.day li{grid-template-columns:1fr}}
+
+.evening{background:var(--bla-svag);padding:1.25rem 1.5rem;color:var(--morkbla)}
+.evening h3{color:var(--morkbla)}
+.evening ul{margin:0;padding-left:1.2rem}
+
+.scroll{overflow-x:auto;border:1px solid var(--gra)}
+table{border-collapse:collapse;width:100%;min-width:38rem}
+th,td{padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--mjolkvit);vertical-align:top}
+thead th{background:var(--morkbla);color:var(--bla-svag);font-weight:600}
+tbody th{white-space:nowrap;color:var(--morkbla);font-weight:600}
+.free{color:var(--ljusbla);font-style:italic}
+.blixt td,.blixt th{background:var(--guld-svag)}
+.note{max-width:40rem}
+
+footer{border-top:1px solid var(--gra);padding:1.25rem 0 2rem}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+footer p{margin:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Logotyp för KNYTET, två sammanlänkade ringar">
+        <rect width="120" height="120" rx="22" fill="#41505F"/>
+        <g fill="none" stroke-width="8" stroke-linecap="round">
+          <circle cx="46" cy="60" r="24" stroke="#E6B450"/>
+          <circle cx="74" cy="60" r="24" stroke="#82B4A0"/>
+          <path d="M60 40.5 A24 24 0 0 1 70 60" stroke="#E6B450"/>
+          <path d="M50 60 A24 24 0 0 0 60 79.5" stroke="#82B4A0"/>
+        </g>
+      </svg>
+      <h1>KNYTET <span class="year">2027</span></h1>
+    </div>
+    <p class="tag">En knytkonferens för STF:s lokalavdelningar. Ta med frågorna, ta hem svaren.</p>
+    <ul class="facts">
+      <li>Lördag 10:00 till 16:00</li>
+      <li>Stockholm</li>
+      <li>Frivillig kvällsaktivitet</li>
+    </ul>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 160" aria-hidden="true"><path d="M0,70 C300,10 520,10 780,60 S1200,120 1440,70 L1440,160 L0,160 Z" fill="#FFFFFF"/></svg>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="lead" aria-labelledby="koncept">
+    <h2 id="koncept">Koncept</h2>
+    <p>En knytkonferens är ett möte där deltagarna bygger programmet själva. Ingen har bestämt i förväg vem som ska stå på scen. På förmidagen (eller i förväg digitalt) skriver vi upp ämnen på en vägg och de som vill ta upp något får en tid och ett rum.</p>
+    <p>Alla andra går dit de tror att de lär sig mest. Formatet funkar bäst när deltagarna kan sitt område, och det kan vi lokalavdelningar. Detta kommer att knyta band mellan lokalavdelningar och aktiva och sprida goda exempel och lärande på ett lekfullt och ledigt sätt. Folkbildning när det är som bäst.</p>
+
+    <h3>Tänkbara pass</h3>
+    <div class="examples">
+      <p>En avdelning har knäckt hur man får fler att ställa upp som turledare.</p>
+      <p>En annan fyller varje vardagskväll med föreläsningar.</p>
+      <p>En tredje har ett samarbete med kommunen som alla andra borde känna till.</p>
+    </div>
+
+    <p>Det mesta av det här vet bara de som gjorde det. På en knytkonferens träffas de, tar med sig frågorna de själva vill ha svar på och går hem med något som funkar i den egna avdelningen. Någon vill kanske veta hur man når yngre, någon annan hur man gör en studiecirkel som folk kommer tillbaka till. Det är de frågorna som får styra dagen.</p>
+  </section>
+
+  <section class="upplagg" aria-labelledby="upplagg">
+    <h2 id="upplagg">Skiss på upplägg</h2>
+    <p>Lokalavdelningarna står för resa och boende för sina deltagare. Deltagaravgiften betalar lunch och fika, och STF Stockholm står för lokalkostnader. Om vi kan söka pengar till allt är en öppen fråga.</p>
+  </section>
+
+  <section aria-labelledby="program">
+    <h2 id="program">Lördagens program</h2>
+    <ol class="day">
+      <li><time>09:30</time><div><strong>Kaffe och ankomst</strong></div></li>
+      <li><time>10:00</time><div><strong>Välkomna och spelregler</strong><span>Max 15 minuter. Några enkla principer: de som kommer är rätt personer, du går dit du kan bidra eller lära dig något, och om du varken lär dig eller bidrar får du gärna lämna rummet och hitta något bättre.</span></div></li>
+      <li><time>10:15</time><div><strong>Presentationsrunda i små grupper</strong><span>Fråga: ”Vad är det bästa vi gjort i vår avdelning det senaste året, och vad kämpar vi med just nu?”</span></div></li>
+      <li><time>10:45</time><div><strong>Torgmöte</strong><span>Deltagarna bygger programmet själva på en vägg. Lappar för ”Jag kan berätta om …” och ”Jag vill veta mer om …”. Här hjälper processledarna grupperna och fördelar sessioner på tider och rum.</span></div></li>
+      <li><time>11:15</time><div><strong>Sessionspass 1</strong><span>45 minuter, parallella samtal.</span></div></li>
+      <li><time>12:00</time><div><strong>Lunch</strong></div></li>
+      <li><time>13:00</time><div><strong>Blixtpass</strong><span>Fyra lokalavdelningar får fem minuter var att berätta om något som funkat. Tänk ”så fick vi 40 nya medlemmar” eller ”så lyckades vi få fler unga på tur”. I storgrupp, bestäms i förväg.</span></div></li>
+      <li><time>13:30</time><div><strong>Sessionspass 2</strong></div></li>
+      <li><time>14:15</time><div><strong>Fika</strong></div></li>
+      <li><time>14:45</time><div><strong>Sessionspass 3</strong></div></li>
+      <li><time>15:30</time><div><strong>Avslut</strong><span>Alla lovar högt en sak de tar med sig hem, och en sak de kan hjälpa en annan avdelning med.</span></div></li>
+      <li><time>16:00</time><div><strong>Tack och hej</strong></div></li>
+    </ol>
+
+    <div class="evening">
+      <h3>Frivillig kvällsaktivitet</h3>
+      <ul>
+        <li>Gemensam middag på en restaurang som kan ta emot grupp</li>
+        <li>Kvällspromenad eller stadsvandring med någon från STF Stockholm som guide</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="exempel">
+    <h2 id="exempel">Hur ett program kan se ut</h2>
+    <p class="note">Ett exempel på hur väggen kan se ut efter torgmötet. Det mesta fylls i av deltagarna på plats.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Exempel på sessionsschema">
+      <table>
+        <thead>
+          <tr><th scope="col">Pass</th><th scope="col">Lokal Solen</th><th scope="col">Lokal Molnet</th><th scope="col">Lokal Berget</th><th scope="col">Lokal Havet</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Session 1</th><td class="free">Ledig</td><td>Använda AI för föreningar</td><td>10 tips för en bättre vandring</td><td class="free">Ledig</td></tr>
+          <tr class="blixt"><th scope="row">Blixtpass</th><td>STF Skene</td><td>STF Malmö</td><td>STF Luleå</td><td>STF Örebro</td></tr>
+          <tr><th scope="row">Session 2</th><td>Så gör vi resor i vår lokalavdelning</td><td class="free">Ledig</td><td class="free">Ledig</td><td class="free">Ledig</td></tr>
+          <tr><th scope="row">Session 3</th><td>Seniorvandringar i Farsta</td><td class="free">Ledig</td><td class="free">Ledig</td><td class="free">Ledig</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>KNYTET 2027, förslag under utveckling.</p>
+    <!-- Plats för STF:s logotyp (emblem + textbild) på vit bakgrund, med friutrymme enligt manualen. Lägg in filen från STF:s kommunikationsavdelning här. -->
+  </div>
+</footer>
+</body>
+</html>
