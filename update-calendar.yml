@@ -1,0 +1,24 @@
+name: Uppdatera kalender
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # var sjätte timme
+  workflow_dispatch:          # gör att du kan köra den för hand
+  push:
+    paths: ["make_ics.py"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python make_ics.py
+      - name: Spara om något har ändrats
+        run: |
+          git config user.name "kalenderbot"
+          git config user.email "actions@users.noreply.github.com"
+          git add seniorvandring.ics
+          git diff --cached --quiet || (git commit -m "Uppdatera kalender" && git push)
