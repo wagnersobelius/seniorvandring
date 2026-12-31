@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vandringsplanerare</title>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
 <style>
 :root{--mork:#41505f;--ljus:#4a6f7d;--svag:#d8e5e7;--rod:#e66969}
 *{box-sizing:border-box}
@@ -51,14 +52,16 @@ footer{margin-top:auto}
   </footer>
 </aside>
 <main id="map"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
+const KEY = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6ImY4N2Q2ZTU3YmZmNjQ5N2JiNWZmZjJmYjZhZTMzMGY4IiwiaCI6Im11cm11cjY0In0=';
+const API = 'https://api.heigit.org/';
 const KM = [1,2,3,4,5,8,10];
 const $ = id => document.getElementById(id);
 const say = t => $('info').textContent = t;
 const fmt = n => n.toLocaleString('sv-SE',{maximumFractionDigits:1});
-const KEY = 'AIzaSyCJb1QZTv1sZtzQ5Cp4zFvBHEAVYsFjAIc';
 const cache = {};
-let shapes = [], picking = false, map, origin, originText, startPin, endPin, line, chosen = 3, run = 0;
+let map, area, line, startPin, endPin, origin, originText, picking = false, chosen = 3, run = 0;
 
 KM.forEach(k => {
   const b = document.createElement('button');
@@ -72,128 +75,58 @@ KM.forEach(k => {
   $('dist').append(b);
 });
 
-function load(){
-  const s = document.createElement('script');
-  s.src = 'https://maps.googleapis.com/maps/api/js?language=sv&region=SE&callback=init&key=' + KEY;
-  s.onerror = () => say('Kartan gick inte att ladda. Kontrollera uppkopplingen.');
-  document.head.append(s);
+async function api(path, body){
+  const r = await fetch(API + path, body && {method:'POST', headers:{Authorization:KEY, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  if (r.status === 429) throw new Error('För många anrop just nu. Vänta en stund och försök igen.');
+  if (r.status === 401 || r.status === 403) throw new Error('Nyckeln godkändes inte, eller så är dagskvoten slut.');
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || r.status);
+  return j;
 }
-window.gm_authFailure = () => say('Google godkände inte API-nyckeln. Kontrollera begränsningar och fakturering i Cloud Console.');
 
-window.init = () => {
-  map = new google.maps.Map($('map'), {center:{lat:59.243,lng:18.093}, zoom:13, mapTypeId:'terrain'});
-  map.addListener('click', e => tap(e.latLng.toJSON()));
-  draw();
-};
+const marker = (pos, title) => L.circleMarker(pos, {radius:9, color:'#fff', weight:3, fillColor:title === 'Vändmål' ? '#e66969' : '#41505f', fillOpacity:1}).bindTooltip(title).addTo(map);
 
-$('start').onchange = () => draw();
+function clearRoute(){ line?.remove(); endPin?.remove(); }
+function clearArea(){ clearRoute(); area?.remove(); }
 
 function setStart(pos, title){
   origin = pos;
   originText = $('start').value.trim();
   picking = false;
-  startPin?.setMap(null);
-  startPin = new google.maps.Marker({map, position:pos, title, label:'S'});
+  startPin?.remove();
+  startPin = marker(pos, title);
 }
-
-async function api(url, mask, body){
-  const headers = {'X-Goog-Api-Key':KEY};
-  if (mask) headers['X-Goog-FieldMask'] = mask;
-  if (body) headers['Content-Type'] = 'application/json';
-  const r = await fetch(url, {method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body)});
-  const j = await r.json();
-  if (r.status === 429) throw new Error('Demonyckelns dagsgräns är nådd. Prova igen i morgon.');
-  if (!r.ok) throw new Error(j.error?.message || r.status);
-  return j;
-}
-
-function clearRoute(){ endPin?.setMap(null); line?.setMap(null); }
-function clearArea(){ clearRoute(); shapes.forEach(x => x.setMap(null)); shapes = []; }
 
 async function locate(){
   const text = $('start').value.trim();
   if (text === originText) return true;
   try {
-    const j = await api('https://geocode.googleapis.com/v4/geocode/address/' + encodeURIComponent(text) + '?regionCode=SE');
-    const l = j.results[0].location;
-    setStart({lat:l.latitude, lng:l.longitude}, text);
+    const j = await api('pelias/v1/search?size=1&boundary.country=SE&focus.point.lat=59.243&focus.point.lon=18.093&api_key=' + encodeURIComponent(KEY) + '&text=' + encodeURIComponent(text));
+    const [lng, lat] = j.features[0].geometry.coordinates;
+    setStart([lat, lng], j.features[0].properties.label);
     return true;
   } catch (e) {
     picking = true;
     clearArea();
-    startPin?.setMap(null);
-    say('Adressen gick inte att slå upp. Klicka på startpunkten i kartan så fortsätter vi därifrån. (' + e.message + ')');
+    startPin?.remove();
+    say('Adressen gick inte att slå upp. Klicka på startpunkten i kartan så fortsätter vi därifrån.');
     return false;
   }
 }
 
-function tap(pos){
-  if (!picking) return route(pos);
-  setStart(pos, 'Vald startpunkt');
-  draw();
-}
-
-async function walk(from, to){
-  const wp = p => ({location:{latLng:{latitude:p.lat, longitude:p.lng}}});
-  const j = await api('https://routes.googleapis.com/directions/v2:computeRoutes', 'routes.distanceMeters,routes.polyline', {
-    origin:wp(from), destination:wp(to), travelMode:'WALK', polylineEncoding:'GEO_JSON_LINESTRING'
-  });
-  const r = j.routes?.[0];
-  if (!r) return null;
-  return {meters:r.distanceMeters, path:r.polyline.geoJsonLinestring.coordinates.map(([lng,lat]) => ({lat,lng}))};
-}
-
-const rad = d => d * Math.PI / 180;
-const east = () => 111320 * Math.cos(rad(origin.lat));
-function between(a, b){
-  return Math.hypot((b.lat - a.lat) * 111320, (b.lng - a.lng) * east());
-}
-
-// Följer vägen och stannar efter exakt så många meter
-function cutAt(path, meters){
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i-1], b = path[i], d = between(a, b);
-    if (d && d >= meters) {
-      const t = meters / d;
-      return [...path.slice(0, i), {lat:a.lat + (b.lat - a.lat)*t, lng:a.lng + (b.lng - a.lng)*t}];
-    }
-    meters -= d;
-  }
-  return path;
-}
-
-async function reach(from, meters){
-  // Tio riktningar, ett anrop var
-  const all = await Promise.allSettled([...Array(10).keys()].map(i => {
-    const a = rad(i * 36);
-    return walk(from, {lat: from.lat + meters*Math.cos(a)/111320, lng: from.lng + meters*Math.sin(a)/east()});
-  }));
-  const paths = all.filter(x => x.status === 'fulfilled' && x.value).map(x => cutAt(x.value.path, meters));
-  if (paths.length < 3) throw new Error(all.find(x => x.reason)?.reason.message || 'För få gångvägar hittades härifrån.');
-  return paths;
-}
-
 async function draw(){
-  if (!map) return;
   const id = ++run, km = chosen;
-  say('Går åt tio håll och mäter …');
+  say('Räknar ut hur långt du kommer …');
   try {
     if (!await locate() || id !== run) return;
-    const slot = JSON.stringify([origin, km]);
-    const paths = cache[slot] || await reach(origin, km * 1000);
-    cache[slot] = paths;
+    const slot = origin + ':' + km;
+    const data = cache[slot] || await api('openrouteservice/v2/isochrones/foot-walking', {locations:[[origin[1], origin[0]]], range:[km*1000], range_type:'distance'});
+    cache[slot] = data;
     if (id !== run) return;
     clearArea();
-    const bearing = p => Math.atan2((p.lng - origin.lng) * east(), (p.lat - origin.lat) * 111320);
-    const ends = paths.map(x => x[x.length-1]).sort((a, b) => bearing(a) - bearing(b));
-    shapes = [
-      new google.maps.Polygon({map, paths:ends, clickable:false, fillColor:'#4a6f7d', fillOpacity:.2, strokeColor:'#41505f', strokeWeight:2}),
-      ...paths.map(path => new google.maps.Polyline({map, path, clickable:false, strokeColor:'#41505f', strokeOpacity:.6, strokeWeight:3}))
-    ];
-    const bounds = new google.maps.LatLngBounds();
-    paths.flat().forEach(p => bounds.extend(p));
-    map.fitBounds(bounds);
-    say(`Så här långt kommer du på ${km} km, ${2*km} km tur och retur. Ytan är ungefärlig. Klicka på ett vändmål för att mäta vägen dit.`);
+    area = L.geoJSON(data, {interactive:false, style:{color:'#41505f', weight:2, fillColor:'#4a6f7d', fillOpacity:.25}}).addTo(map);
+    map.fitBounds(area.getBounds());
+    say(`Det blå området når du på ${km} km, alltså ${2*km} km tur och retur. Klicka på ett vändmål för att mäta vägen dit.`);
   } catch (e) {
     if (id === run) { clearArea(); say('Det gick inte att räkna ut området. ' + e.message); }
   }
@@ -204,20 +137,31 @@ async function route(to){
   const id = ++run;
   say('Mäter gångvägen …');
   try {
-    const r = await walk(origin, to);
+    const j = await api('openrouteservice/v2/directions/foot-walking/geojson', {coordinates:[[origin[1], origin[0]], [to[1], to[0]]]});
     if (id !== run) return;
-    if (!r) return say('Hittar ingen gångväg dit. Prova närmare en stig eller gata.');
     clearRoute();
-    endPin = new google.maps.Marker({map, position:to, label:'V'});
-    line = new google.maps.Polyline({map, path:r.path, strokeColor:'#e66969', strokeWeight:5});
-    const bort = r.meters / 1000;
+    line = L.geoJSON(j, {interactive:false, style:{color:'#e66969', weight:5}}).addTo(map);
+    endPin = marker(to, 'Vändmål');
+    const bort = (j.features[0].properties.summary.distance || 0) / 1000;
     say(`Dit är det ${fmt(bort)} km. Tur och retur samma väg blir ${fmt(2*bort)} km. Du valde ${2*chosen} km totalt.`);
   } catch (e) {
     if (id === run) say('Det gick inte att mäta vägen. ' + e.message);
   }
 }
 
-load();
+$('start').onchange = () => draw();
+
+if (window.L) {
+  map = L.map('map').setView([59.243, 18.093], 13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMaps bidragsgivare</a> | <a href="https://openrouteservice.org">openrouteservice</a> av HeiGIT'}).addTo(map);
+  map.on('click', e => {
+    const pos = [e.latlng.lat, e.latlng.lng];
+    if (!picking) return route(pos);
+    setStart(pos, 'Vald startpunkt');
+    draw();
+  });
+  draw();
+} else say('Kartan gick inte att ladda. Kontrollera uppkopplingen.');
 </script>
 </body>
 </html>
